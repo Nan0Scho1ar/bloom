@@ -50,6 +50,20 @@ coil = "3.4.0"
 telephoto = "0.19.0"
 exifinterface = "1.4.2"
 
+# --- Wear OS companion ---
+# Shared with the standalone `wear/` build, which reads this same catalog. The
+# Wear OS 7 widget stack is alpha end to end and compiles against SDK 37, so it
+# lives in its own build and :app keeps compileSdk 36 / AGP 9.0.1.
+# The Wear build runs its own AGP: the alpha widget stack pulls Compose 1.12,
+# which refuses AGP below 9.1.0. `agp` above stays 9.0.1 for :app.
+agpWear = "9.1.0"
+glanceWear = "1.0.0-alpha25"
+composeRemote = "1.0.0-alpha26"
+wearRemoteMaterial3 = "1.0.0-alpha18"
+# Data Layer (phone <-> watch). Proprietary Google Play Services: the only
+# supported transport, which is why the whole feature sits behind a flag.
+playServicesWearable = "20.0.1"
+
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
@@ -75,6 +89,10 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+# :app picks coroutines up transitively; :wear has no such dependency and needs it named.
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+# Awaits Play Services Tasks (Data Layer) as suspend functions, in :wear and the phone bridge.
+kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "coroutines" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinxCollectionsImmutable" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
@@ -110,8 +128,18 @@ coil-gif = { group = "io.coil-kt.coil3", name = "coil-gif", version.ref = "coil"
 telephoto-zoomable-image-coil3 = { group = "me.saket.telephoto", name = "zoomable-image-coil3", version.ref = "telephoto" }
 androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 
+# Wear OS companion. Only referenced from wear/build.gradle.kts.
+glance-wear = { group = "androidx.glance.wear", name = "wear", version.ref = "glanceWear" }
+glance-wear-core = { group = "androidx.glance.wear", name = "wear-core", version.ref = "glanceWear" }
+compose-remote-creation = { group = "androidx.compose.remote", name = "remote-creation-compose", version.ref = "composeRemote" }
+compose-remote-core = { group = "androidx.compose.remote", name = "remote-core", version.ref = "composeRemote" }
+wear-remote-material3 = { group = "androidx.wear.compose.remote", name = "remote-material3", version.ref = "wearRemoteMaterial3" }
+play-services-wearable = { group = "com.google.android.gms", name = "play-services-wearable", version.ref = "playServicesWearable" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+# Only for the standalone wear/ build.
+android-application-wear = { id = "com.android.application", version.ref = "agpWear" }
 android-test = { id = "com.android.test", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

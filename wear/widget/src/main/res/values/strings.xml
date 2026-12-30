@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bloom</string>
+    <string name="agenda_widget_label">Bloom Agenda</string>
+    <string name="agenda_widget_description">Overdue and upcoming tasks from your vault.</string>
+</resources>

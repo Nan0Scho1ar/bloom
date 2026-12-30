@@ -1,6 +1,7 @@
 import java.io.File
 import java.security.KeyStore
 import java.time.Duration
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -93,6 +94,22 @@ abstract class CopyTestFixturesTask : org.gradle.api.DefaultTask() {
             ?.forEach { it.copyTo(File(dest, it.name), overwrite = true) }
     }
 }
+
+// Opt-in Wear OS support, set as `bloom.wear=true` in local.properties (gitignored).
+// When off — which is the default, and what CI and F-Droid build — nothing below
+// changes: no extra build type, no Play Services on the classpath, and every
+// existing variant and task name is untouched.
+//
+// The watch app itself is NOT here. It is a separate Gradle build in `wear/`,
+// because its Wear OS 7 widget stack needs AGP 9.1+/compileSdk 37 while :app is
+// pinned to AGP 9.0.1. What the flag adds here is only the phone half of the
+// Data Layer bridge.
+// `Properties` is imported above: inside a build script `java` resolves to
+// Gradle's own extension and shadows the package name.
+val bloomWear: Boolean = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}.getProperty("bloom.wear")?.toBooleanStrictOrNull() ?: false
 
 // Release signing comes from the environment (CI secrets). We validate the
 // keystore and alias up front so a missing or misconfigured secret degrades to
@@ -217,6 +234,24 @@ android {
         // `release`. Both need the launch hooks on so the benchmark journeys can
         // reach a seeded Notebooks screen with no SAF picker — set below in
         // androidComponents (the plugin registers them after this block).
+
+        // `wear` is `release` plus the Data Layer bridge. A *new build type* on
+        // purpose, rather than a product flavor: flavors rename every existing
+        // variant (`testDebugUnitTest` -> `testFossDebugUnitTest`), which would
+        // churn ~90 references across CI, scripts and docs and conflict with
+        // upstream forever. Adding a build type is purely additive — `debug` and
+        // `release` keep their names and their tasks.
+        //
+        // Its sources live in `src/wear/` (java + a partial AndroidManifest.xml
+        // that AGP merges into the main one), so the bridge and Play Services
+        // exist in this variant alone. Same applicationId and signing as
+        // `release`, because the Data Layer only pairs apps sharing both.
+        if (bloomWear) {
+            create("wear") {
+                initWith(getByName("release"))
+                matchingFallbacks += listOf("release")
+            }
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -417,6 +452,16 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.glance.appwidget)
+
+    // Wear OS bridge, `wear` build type only. `wearImplementation` is the
+    // configuration AGP generates for that build type, so Play Services is
+    // absent from `debug` and `release` entirely — it never reaches the APK
+    // that CI and F-Droid build. Proprietary, and the only transport Wear OS
+    // offers for phone-watch messaging.
+    if (bloomWear) {
+        "wearImplementation"(libs.play.services.wearable)
+        "wearImplementation"(libs.kotlinx.coroutines.play.services)
+    }
     // Enables CompilationMode.Partial (baseline-profile) benchmarks and installs
     // a packaged baseline profile at app startup once one is generated.
     implementation(libs.androidx.profileinstaller)

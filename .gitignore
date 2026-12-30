@@ -4,6 +4,9 @@
 /.idea/
 .DS_Store
 /build
+# The standalone Wear OS build's outputs (the `/build` above is root-anchored).
+wear/build/
+wear/*/build/
 /captures
 .externalNativeBuild
 .cxx

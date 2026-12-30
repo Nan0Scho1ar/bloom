@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_bloom_mark"
+        android:label="@string/app_name"
+        android:supportsRtl="true">
+
+        <!-- Wear OS 7 widget. The tile intent-filter is the compatibility path so
+             the same service renders as a full-screen tile on Wear OS 4-6 and on
+             Wear OS 7 devices without partial-height support (e.g. Pixel Watch). -->
+        <service
+            android:name=".AgendaWidgetService"
+            android:exported="true"
+            android:icon="@drawable/ic_bloom_mark"
+            android:label="@string/agenda_widget_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/agenda_widget_info" />
+
+            <!-- Renderer 1.6 is the floor for tile-compatibility mode; older
+                 renderers skip the service instead of listing something they
+                 cannot draw. Minor versions step by 100, so 1/600 means 1.6. -->
+            <meta-data android:name="tiles_schema_major_version" android:value="1" />
+            <meta-data android:name="tiles_schema_minor_version" android:value="600" />
+        </service>
+
+        <!--
+          Receives agenda pushes from the phone. Play Services binds it, so a
+          push lands even though nothing of this app is otherwise running - a
+          widget is drawn by the system, not by us.
+        -->
+        <service
+            android:name=".WearDataListener"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/bloom" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
