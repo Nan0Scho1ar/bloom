@@ -39,6 +39,30 @@ object WearAgendaPusher {
      */
     private val lastSignature = AtomicReference<String?>(null)
 
+    /**
+     * The [WearProtocol.KEY_GENERATED_AT] of the last payload actually sent, so a
+     * request can be answered only when the watch reports holding something older.
+     */
+    private val lastGeneratedAt = AtomicReference(0L)
+
+    /**
+     * Answers a watch's request for the agenda. Pushes only when the watch is
+     * genuinely behind — its [haveGeneratedAt] differs from what was last sent,
+     * or the content changed since.
+     *
+     * Without this check the pair live-locks: a push redraws the widget, the
+     * redraw composes it, composing requests the agenda, and the phone pushes
+     * again — about once a second, forever.
+     */
+    suspend fun pushIfBehind(app: GroveApplication, haveGeneratedAt: Long) {
+        if (haveGeneratedAt != 0L && haveGeneratedAt == lastGeneratedAt.get()) {
+            // The watch already has exactly what we last sent; this request is the
+            // echo of our own push, not a real need.
+            return
+        }
+        push(app, force = true)
+    }
+
     /** [force] skips the unchanged check, for a push right after a write. */
     suspend fun push(app: GroveApplication, force: Boolean = false) {
         val rows = try {
@@ -56,9 +80,10 @@ object WearAgendaPusher {
         val truncated = rows.size > WearProtocol.MAX_ROWS
         val capped = rows.take(WearProtocol.MAX_ROWS)
 
+        val generatedAt = System.currentTimeMillis()
         val request = PutDataMapRequest.create(WearProtocol.PATH_AGENDA).apply {
             dataMap.putInt(WearProtocol.KEY_VERSION, WearProtocol.VERSION)
-            dataMap.putLong(WearProtocol.KEY_GENERATED_AT, System.currentTimeMillis())
+            dataMap.putLong(WearProtocol.KEY_GENERATED_AT, generatedAt)
             dataMap.putBoolean(WearProtocol.KEY_TRUNCATED, truncated)
             dataMap.putDataMapArrayList(
                 WearProtocol.KEY_ROWS,
@@ -69,6 +94,7 @@ object WearAgendaPusher {
         try {
             Wearable.getDataClient(app as Context).putDataItem(request).await()
             lastSignature.set(signature)
+            lastGeneratedAt.set(generatedAt)
             Log.i(TAG, "pushed ${capped.size} agenda rows to the watch (truncated=$truncated)")
         } catch (e: Exception) {
             // No paired watch, Play Services missing, link down: all normal and

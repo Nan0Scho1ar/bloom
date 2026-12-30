@@ -50,7 +50,10 @@ object WearLink {
      * [WearProtocol.PATH_REQUEST_AGENDA] for why).
      */
     suspend fun requestAgenda(context: Context) {
-        send(context, WearProtocol.PATH_REQUEST_AGENDA, ByteArray(0))
+        // Report what we already hold so the phone can tell a real need from the
+        // echo of its own push; otherwise the pair live-locks (see pushIfBehind).
+        val have = WearAgendaStore.load(context)?.generatedAt ?: 0L
+        send(context, WearProtocol.PATH_REQUEST_AGENDA, WearProtocol.encodeAgendaRequest(have))
     }
 
     /**

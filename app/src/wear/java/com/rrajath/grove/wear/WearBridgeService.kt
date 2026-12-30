@@ -30,7 +30,7 @@ class WearBridgeService : WearableListenerService() {
     override fun onMessageReceived(event: MessageEvent) {
         when (event.path) {
             WearProtocol.PATH_MARK_DONE -> handleMarkDone(event)
-            WearProtocol.PATH_REQUEST_AGENDA -> handleAgendaRequest()
+            WearProtocol.PATH_REQUEST_AGENDA -> handleAgendaRequest(event)
             else -> Log.w(TAG, "ignoring message on unknown path ${event.path}")
         }
     }
@@ -81,7 +81,8 @@ class WearBridgeService : WearableListenerService() {
         WearAgendaPusher.push(app, force = true)
     }
 
-    private fun handleAgendaRequest() = runBlocking<Unit> {
-        WearAgendaPusher.push(applicationContext as GroveApplication, force = true)
+    private fun handleAgendaRequest(event: MessageEvent) = runBlocking<Unit> {
+        val have = WearProtocol.decodeAgendaRequest(event.data)
+        WearAgendaPusher.pushIfBehind(applicationContext as GroveApplication, have)
     }
 }

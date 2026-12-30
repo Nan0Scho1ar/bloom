@@ -107,6 +107,28 @@ object WearProtocol {
         activeDate = map.getString(KEY_ACTIVE_DATE).orEmpty().ifEmpty { null },
     )
 
+    /**
+     * The agenda request body: the [KEY_GENERATED_AT] of the snapshot the watch
+     * already holds, or 0 when it has none.
+     *
+     * This is what stops a request/push feedback loop. A push makes the watch
+     * redraw, a redraw composes the widget, and composing asks for the agenda
+     * again — so a phone that answers every request unconditionally pushes
+     * forever at redraw speed. Reporting what the watch already has lets the
+     * phone answer only when the watch is genuinely behind.
+     */
+    fun encodeAgendaRequest(haveGeneratedAt: Long): ByteArray = DataMap().apply {
+        putInt(KEY_VERSION, VERSION)
+        putLong(KEY_GENERATED_AT, haveGeneratedAt)
+    }.toByteArray()
+
+    /** The [KEY_GENERATED_AT] the watch reports holding; 0 when unreadable or absent. */
+    fun decodeAgendaRequest(bytes: ByteArray): Long {
+        val map = runCatching { DataMap.fromByteArray(bytes) }.getOrNull() ?: return 0L
+        if (map.getInt(KEY_VERSION, -1) != VERSION) return 0L
+        return map.getLong(KEY_GENERATED_AT, 0L)
+    }
+
     /** The mark-done message body: exactly the fields `markLedgerRowDone` takes. */
     fun encodeMarkDone(row: Row): ByteArray = DataMap().apply {
         putInt(KEY_VERSION, VERSION)
