@@ -12,8 +12,11 @@ Clock
 ColorProvider
 ComponentName
 Configuration
+ContentProvider
 CoroutineContext
 CoroutineScope
+DataClient
+DataMap
 DateFormat
 DisableSelection
 Dispatchers
@@ -22,6 +25,8 @@ ExifInterface
 FileObserver
 FileProvider
 FontWeight
+GlanceWearWidgetService
+Handler
 ImmutableList
 Instant
 InvalidationTracker
@@ -29,6 +34,8 @@ ListenableWorker
 LocalConfiguration
 LocalDensity
 LocalSize
+MarkDoneReceiver
+MessageClient
 MissingTranslation
 ModalBottomSheet
 ModalNavigationDrawer
@@ -40,6 +47,7 @@ NavHost
 OutputTransformation
 PackageManager
 PatternSyntaxException
+PendingIntent
 PreferencesGlanceStateDefinition
 ProcessLifecycleOwner
 RemoteViews
@@ -60,5 +68,7 @@ Toast
 TraceSectionMetric
 TransactionTooLargeException
 TranslationContext
+WearWidgetParams
+WearableListenerService
 WebView
 WorkManager

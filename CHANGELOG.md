@@ -57,6 +57,10 @@ re-uploads the APKs to the existing release instead of failing.
 
 ## [Unreleased]
 
+### Added
+
+- Wear OS companion (opt-in): an agenda widget on the watch with mark done, synced both ways with the phone.
+
 ## [1.20.0] - 2026-12-21
 
 ### Added

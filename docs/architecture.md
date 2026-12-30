@@ -46,6 +46,7 @@ Every top-level package under `app/src/main/java/com/rrajath/grove/`, in one lin
 - `dailies/`: daily notes: date-to-file resolution and the one-file open path. See [Dailies](subsystems/dailies.md).
 - `linkednotes/`: the Linked Notes scope: which files and headings are nodes, and folder-relative paths. See [Linked Notes](subsystems/linked-notes.md).
 - `ui/`: every screen, ViewModel and shared composable. See [UI](#ui-ui), [Editor and Read mode](subsystems/editor.md) and [App shell](subsystems/app-shell.md).
+- `wear/` (opt-in, `src/wear/` in the `wear` build type): the phone half of the Wear OS companion — the Data Layer bridge and the agenda projection. The watch app itself is a separate Gradle build in `wear/`. See [Wear OS companion](subsystems/wear.md).
 - `icon/`, `whatsnew/`, `debug/` and `ui/theme/`: small packages summarized below; `icon/` and `ui/theme/` are covered in [App shell](subsystems/app-shell.md).
 
 **Launcher icon and notification appearance (`icon/`).** `AppIconManager` switches the launcher icon to match the theme by enabling one `activity-alias`, and `NotificationAppearance` ties the notification accent color to the same setting. See [Launcher icon sync](subsystems/app-shell.md#launcher-icon-sync) for why the switch waits for the app to go to the background, and why Android 16+ notifications can't follow it.

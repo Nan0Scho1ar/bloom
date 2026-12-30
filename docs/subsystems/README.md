@@ -24,4 +24,6 @@ One doc per subsystem: how it works, the invariants it keeps, and its pitfalls. 
 - [Editor and Read mode](editor.md): subtree, region and whole-file editors, saving and auto-save, the Read mode renderer, the pending buffer, and org tables.
 - [App shell](app-shell.md): composition root and state, Notebooks and Outline view models, theme and icon, the Roam gate, strings, and NEW dots.
 
+- [Wear OS companion](wear.md): the opt-in watch app, why it is a separate Gradle build, the Data Layer contract, and mark-done from the wrist.
+
 More docs land here one at a time.

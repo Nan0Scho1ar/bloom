@@ -88,6 +88,7 @@ The app was renamed from Grove to Bloom in 1.11.0. Code identifiers (`com.rrajat
 - Before changing a subsystem, look for its doc in `docs/subsystems/README.md` and read it.
 - Before changing the editor or Read mode rendering, read `docs/subsystems/editor.md`.
 - Before adding or changing a vault write, read `docs/concepts/write-lock.md`.
+- Before touching the Wear OS companion (opt-in, `bloom.wear=true`), read `docs/subsystems/wear.md`: the phone half is in the `wear` build type, the watch app is a separate Gradle build.
 - Before changing what counts as a task or an event, or how a surface completes one, read `docs/concepts/tasks-and-events.md`.
 - Before changing search query parsing or matching, read `docs/concepts/search-syntax.md`.
 - Before reversing or revisiting a past design choice, read `docs/decisions/README.md`.
