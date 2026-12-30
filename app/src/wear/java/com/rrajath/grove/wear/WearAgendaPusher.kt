@@ -5,6 +5,7 @@ import android.util.Log
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import com.rrajath.grove.GroveApplication
+import com.rrajath.grove.data.toNoteMeta
 import com.rrajath.grove.ui.agenda.repeaterKind
 import com.rrajath.grove.ui.util.resolve
 import com.rrajath.grove.widget.LedgerBuckets
@@ -105,11 +106,16 @@ object WearAgendaPusher {
 
     private suspend fun projectRows(app: GroveApplication): List<WearProtocol.Row> {
         val settings = app.settingsRepository.settings.first()
-        // The shared widget flow, not a fresh Room query: one query and one
-        // mapping per index change is the rule the widgets already follow.
-        val notes = app.widgetNotes.first()
+        // A fresh Room read, deliberately NOT app.widgetNotes. That is a
+        // SharedFlow(replay = 1), so first() hands back whatever was cached —
+        // which, right after a mark-done, still predates the reindex. The watch
+        // then receives the row it just completed, and because that payload's
+        // generatedAt is what the phone last sent, pushIfBehind concludes the
+        // watch is current and never corrects it. Pushes are rare (deduped by
+        // signature), so one query each is cheap next to being permanently stale.
+        val notes = app.database.indexDao().plannedNotes().first()
         val today = LocalDate.now()
-        val open = notes.metas.filter { !it.isDoneKeyword }
+        val open = notes.map { it.toNoteMeta() }.filter { !it.isDoneKeyword }
 
         return LedgerBuckets.build(open, today, WINDOW_DAYS, settings).flatMap { section ->
             val label = section.label.resolve(app)

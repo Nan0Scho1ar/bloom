@@ -47,5 +47,12 @@
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/bloom" />
             </intent-filter>
         </service>
+
+        <!-- The widget's done tap. A widget is drawn outside this app's process,
+             so the tap arrives as a PendingIntent broadcast. Not exported: only
+             our own PendingIntent targets it. -->
+        <receiver
+            android:name=".MarkDoneReceiver"
+            android:exported="false" />
     </application>
 </manifest>
