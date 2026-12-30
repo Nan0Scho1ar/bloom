@@ -29,5 +29,18 @@
                     android:pathPrefix="/bloom" />
             </intent-filter>
         </service>
+
+        <!--
+          Startup hook only: starts the index observer that pushes the agenda to
+          the watch when the vault changes, so phone -> watch is immediate rather
+          than waiting for the widget to be looked at. Declared here, in the
+          build type's own manifest, so :app's main sources need no call site
+          referencing wear-only code. Not exported and holds no data.
+        -->
+        <provider
+            android:name="com.rrajath.grove.wear.WearAgendaSync$Starter"
+            android:authorities="${applicationId}.wearsync"
+            android:exported="false"
+            android:enabled="true" />
     </application>
 </manifest>
